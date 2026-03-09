@@ -1,65 +1,127 @@
-import Image from "next/image";
+"use client";
+import React, { useState, useEffect } from "react";
+import { motion } from "framer-motion";
+import { FileCode, FileJson, FileText, ChevronRight, Terminal } from "lucide-react";
+import { USER_DATA } from "@/constants/data";
 
-export default function Home() {
+const files = [
+  { name: "Education.md", icon: <FileText size={16} className="text-editor-accent" />, type: "markdown" },
+  { name: "Technical_Skills.json", icon: <FileJson size={16} className="text-yellow-400" />, type: "json" },
+  { name: "Projects.cpp", icon: <FileCode size={16} className="text-editor-accent" />, type: "cpp" },
+];
+
+export default function IDEPortfolio() {
+  const [activeFile, setActiveFile] = useState(files[0]);
+  const [consoleText, setConsoleText] = useState("");
+  const fullSummary = "> npx ajit-kumar-patel --status 'Looking for opportunities' \n Developing robust systems at SIRT Bhopal. Solving 100+ LeetCode challenges. Building the future with Java and C++...";
+
+  // Typing effect for the console
+  useEffect(() => {
+    let i = 0;
+    const interval = setInterval(() => {
+      setConsoleText(fullSummary.slice(0, i));
+      i++;
+      if (i > fullSummary.length) clearInterval(interval);
+    }, 30);
+    return () => clearInterval(interval);
+  }, []);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <div className="h-screen flex flex-col bg-editor-bg text-editor-text font-mono text-sm overflow-hidden">
+      {/* Top Bar (Mock) */}
+      <div className="h-8 bg-editor-sidebar flex items-center px-4 border-b border-black/20 text-xs">
+        Ajit-Kumar-Patel — Portfolio
+      </div>
+
+      <div className="flex flex-1 overflow-hidden">
+        {/* Sidebar */}
+        <aside className="w-64 bg-editor-sidebar hidden md:flex flex-col border-r border-black/20">
+          <div className="p-4 uppercase tracking-widest text-[10px] opacity-50">Explorer</div>
+          {files.map((file) => (
+            <div
+              key={file.name}
+              onClick={() => setActiveFile(file)}
+              className={`flex items-center gap-2 px-4 py-1 cursor-pointer hover:bg-editor-tab ${activeFile.name === file.name ? "bg-editor-tab text-white" : ""}`}
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              <ChevronRight size={14} className={activeFile.name === file.name ? "rotate-90" : ""} />
+              {file.icon}
+              <span>{file.name}</span>
+            </div>
+          ))}
+        </aside>
+
+        {/* Editor Area */}
+        <main className="flex-1 flex flex-col min-w-0">
+          {/* Tabs */}
+          <div className="flex bg-editor-sidebar h-9 overflow-x-auto">
+            {files.map((file) => (
+              <div
+                key={file.name}
+                onClick={() => setActiveFile(file)}
+                className={`px-4 flex items-center gap-2 border-r border-black/20 cursor-pointer min-w-[120px] ${activeFile.name === file.name ? "bg-editor-activeTab border-t border-t-editor-accent" : "opacity-60"}`}
+              >
+                {file.icon} {file.name}
+              </div>
+            ))}
+          </div>
+
+          {/* Code Content */}
+          <div className="flex-1 p-6 overflow-y-auto">
+            <motion.div
+              key={activeFile.name}
+              initial={{ opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.2 }}
             >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+              {renderContent(activeFile)}
+            </motion.div>
+          </div>
+
+          {/* Console / Output */}
+          <div className="h-32 bg-editor-sidebar border-t border-black/40 flex flex-col">
+            <div className="flex gap-4 px-4 py-1 border-b border-black/20 text-[10px]">
+              <span className="border-b border-editor-accent text-white uppercase px-1">Output</span>
+              <span className="opacity-50 uppercase">Terminal</span>
+              <span className="opacity-50 uppercase">Debug Console</span>
+            </div>
+            <div className="p-4 text-editor-string whitespace-pre-wrap">
+              {consoleText}
+              <span className="animate-pulse bg-editor-accent w-2 h-4 inline-block ml-1" />
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
+
+function renderContent(file: any) {
+  if (file.type === "cpp") {
+    return (
+      <div className="space-y-2">
+        <p><span className="text-editor-keyword">#include</span> <span className="text-editor-string">&lt;iostream&gt;</span></p>
+        <p><span className="text-editor-keyword">int</span> main() {"{"}</p>
+        <div className="pl-6">
+          <p className="text-gray-500">// Project: Library Management System</p>
+          <p><span className="text-editor-keyword">auto</span> explanation = <span className="text-editor-string">"Uses fstream for persistent data storage."</span>;</p>
+          <p className="text-editor-accent">std::cout &lt;&lt; explanation &lt;&lt; std::endl;</p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+        <p>{"}"}</p>
+      </div>
+    );
+  }
+  if (file.type === "json") {
+    return (
+      <pre className="text-yellow-200">
+        {JSON.stringify({ skills: USER_DATA.skills }, null, 2)}
+      </pre>
+    );
+  }
+  return (
+    <div className="prose prose-invert">
+      <h1 className="text-editor-accent"># {USER_DATA.education.institution}</h1>
+      <p>{USER_DATA.education.degree}</p>
+      <p className="text-editor-string">Class of {USER_DATA.education.duration}</p>
     </div>
   );
 }
